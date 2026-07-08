@@ -1,0 +1,46 @@
+project:
+  name: ALTo-Doc
+  release_type: public_portfolio_template
+  note: "Use placeholder paths only. Do not commit data, weights, logs, or private manifests."
+
+model:
+  base_mllm: InternVL2.5
+  tuning:
+    strategy: lora_or_sft
+    lora_rank: 64
+    use_deepspeed: true
+  mask_decoder:
+    token_format: "<ALTo_Start><TOK_*>...<ALTo_End>"
+    num_mask_tokens: 32
+    output: pixel_level_tamper_mask
+  expert_branch:
+    enabled: true
+    candidates:
+      - SegFormer
+      - FFDN
+    fusion: expert_visual_feature_alignment
+
+data:
+  train_manifest: "/path/to/train_manifest.jsonl"
+  val_manifest: "/path/to/val_manifest.jsonl"
+  image_root: "/path/to/images"
+  mask_root: "/path/to/masks"
+  supported_benchmarks:
+    - DocTamper
+    - RTM
+    - TFR
+
+training:
+  batch_size_per_gpu: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-5
+  max_steps: 10000
+  precision: bf16_or_fp16
+
+evaluation:
+  metrics:
+    - foreground_iou
+    - precision
+    - recall
+    - f1
+  save_visualizations: false
